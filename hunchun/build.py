@@ -444,6 +444,36 @@ def faq_ld(md_path: str) -> dict | None:
         for q, a in qa if a]}
 
 
+# Яндекс Метрика (06.12, 638098–638113): свой счётчик на каждый сайт.
+# Код — как выдала Метрика; в Телеграме у присланного съелись «||».
+# Только в боевой сборке: превью и локальные просмотры статистику не портят.
+METRIKA = {"main": 114911901, "lech": 114911929, "stoma": 114911941, "us": 114911962, "hb": 114911973}
+SITE = "main"   # какой сайт сейчас собираем (ключ METRIKA); ставит build_dist()
+
+
+def metrika_head() -> str:
+    cid = METRIKA.get(SITE) if SPLIT else None
+    if not cid:
+        return ""
+    return f"""<script>
+(function(m,e,t,r,i,k,a){{
+m[i]=m[i]||function(){{(m[i].a=m[i].a||[]).push(arguments)}};
+m[i].l=1*new Date();
+for (var j = 0; j < document.scripts.length; j++) {{if (document.scripts[j].src === r) {{ return; }}}}
+k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+}})(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id={cid}', 'ym');
+ym({cid}, 'init', {{ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true}});
+</script>"""
+
+
+def metrika_body() -> str:
+    cid = METRIKA.get(SITE) if SPLIT else None
+    if not cid:
+        return ""
+    return (f'<noscript><div><img src="https://mc.yandex.ru/watch/{cid}" '
+            f'style="position:absolute; left:-9999px;" alt=""></div></noscript>\n')
+
+
 def head(title: str, desc: str, base: str = "", sticky: bool = False,
          canonical: str = "", noindex: bool = False, ld: list | None = None) -> str:
     # Превью (staging на github.io) закрываем от индексации целиком: иначе
@@ -478,9 +508,10 @@ def head(title: str, desc: str, base: str = "", sticky: bool = False,
 <link rel="preload" href="{base}{asset_v('assets/fonts/unbounded-cyrillic.woff2')}" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{base}{asset_v('assets/fonts/golos-cyrillic.woff2')}" as="font" type="font/woff2" crossorigin>
 <style>{font_faces(base)}{inline_css()}</style>
+{metrika_head()}
 </head>
 <body{' class="has-stickybar"' if sticky else ''}>
-
+{metrika_body()}
 <a class="skip-link" href="#main">Перейти к содержимому</a>
 """
 
@@ -1203,6 +1234,8 @@ def build_dist() -> list:
     ]
 
     for key, host, pg in plan:
+        global SITE
+        SITE = key
         if key in DEPARTURES:
             set_departure(key)
             host = HOSTS["main"]
