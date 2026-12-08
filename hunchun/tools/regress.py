@@ -60,7 +60,10 @@ for host, draft in SITES.items():
             problems.append(f"{base} → {st}")
             continue
         t = text(body)
-        if not draft:
+        if base.endswith("/politika.html"):  # служебная страница: намеренно noindex, без canonical
+            if 'content="noindex' not in body:
+                problems.append(f"{base}: политика без noindex")
+        elif not draft:
             for ph in re.findall(r"\[[^\]]{4,90}\]", t):
                 problems.append(f"{base}: заглушка «{ph[:60]}»")
             canon = re.findall(r'rel="canonical" href="([^"]*)"', body)
