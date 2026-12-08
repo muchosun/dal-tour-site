@@ -86,10 +86,25 @@
     });
   }
 
+  // 638187: уведомление о cookie, «Хорошо» запоминаем в браузере.
+  // Без localStorage (приватный режим) просто показываем при каждом заходе.
+  function initCookie() {
+    var box = document.getElementById('cookie');
+    if (!box) return;
+    var KEY = 'cookie-ok';
+    try { if (localStorage.getItem(KEY)) return; } catch (e) { /* нет доступа */ }
+    box.hidden = false;
+    box.querySelector('.cookie__ok').addEventListener('click', function () {
+      try { localStorage.setItem(KEY, '1'); } catch (e) { /* нет доступа */ }
+      box.hidden = true;
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     initDrawer();
     initYear();
     initVideos();
     cleanHash();
+    initCookie();
   });
 })();

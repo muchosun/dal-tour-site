@@ -1410,3 +1410,36 @@ a.video__frame:hover .video__play { color: var(--red); }
 @media (max-width: 399px){.header .logo{display:block;max-width:112px;white-space:normal;text-align:center;font-size:15px;line-height:1.05;}}
 @media (min-width: 400px) and (max-width: 1099px){.header .logo{font-size:16px;}}
 @media (min-width: 1100px) and (max-width: 1279px){.header .logo{font-size:20px;}}
+
+/* уведомление о cookie (638187): белый фон, серый мелкий текст */
+.cookie {
+  position: fixed; left: 12px; right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  z-index: 55;
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 4px 18px rgba(22, 19, 15, .08);
+  font-size: 12px; line-height: 1.4; color: var(--muted-3);
+}
+.cookie[hidden] { display: none; }
+.cookie p { margin: 0; }
+.cookie a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.cookie__ok {
+  flex: 0 0 auto; padding: 6px 12px;
+  font: inherit; color: var(--ink-soft);
+  background: var(--paper); border: 1px solid var(--line-strong); border-radius: 8px;
+  cursor: pointer;
+}
+.cookie__ok:hover { border-color: var(--muted-3); }
+body.has-stickybar .cookie { bottom: calc(80px + env(safe-area-inset-bottom)); }
+@media (min-width: 768px) {
+  .cookie { left: 20px; right: auto; bottom: 20px; max-width: 420px; }
+  body.has-stickybar .cookie { bottom: 20px; }
+}
+.footer__policy { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+@media print { .cookie { display: none !important; } }
+/* «конфиденциальности» не влезает крупным шрифтом в 375px */
+@media (max-width: 767px) { .hero--policy h1 { font-size: min(21px, 5.6vw); } }

@@ -602,10 +602,16 @@ def footer(base: str = "", tail: str = "") -> str:
       Информация на сайте носит информационный характер и не является публичной офертой (ст. 437 ГК РФ).
       Стоимость тура зависит от даты выезда, категории отеля 3*, 4*, 5* и количества дней — уточняйте
       у менеджера по телефону {PHONE_MAIN_HUMAN} или в WhatsApp.
-      <br>© <span data-year>2026</span> ДАЛЬТУР.
+      <br>© <span data-year>2026</span> ДАЛЬТУР. <a class="footer__policy" href="{base}politika.html">Политика конфиденциальности</a>
     </p>
   </div>
 </footer>
+<!-- 638187: простое уведомление — белый фон, серый мелкий текст, не бросается в глаза -->
+<div class="cookie" id="cookie" role="region" aria-label="Уведомление о cookie" hidden>
+  <p>Мы используем cookie и Яндекс Метрику. Продолжая пользоваться сайтом, вы соглашаетесь
+  с <a href="{base}politika.html">политикой конфиденциальности</a>.</p>
+  <button type="button" class="cookie__ok">Хорошо</button>
+</div>
 {tail}
 <script src="{base}{asset_v('assets/js/main.js')}" defer></script>
 </body>
@@ -1220,6 +1226,36 @@ MIRRORS = {
 }
 
 
+def build_policy() -> str:
+    """Политика конфиденциальности (07.12, 638188): одна на все сайты Хуньчуня
+    и Яньцзи, у каждого сайта своя копия — на неё ведут баннер cookie и подвал.
+    Закрыта от индексации: восемь одинаковых страниц на разных доменах."""
+    h1, article = render_md("politika.md")
+    return (head(f"{h1} — ДАЛЬТУР",
+                 "Какие данные обрабатывает ООО «ДАЛЬТУР» на сайте: cookie, "
+                 "Яндекс Метрика, обращения по телефону и в мессенджерах.",
+                 noindex=True)
+            + header() + f"""
+<main id="main">
+
+  <section class="hero hero--lean hero--policy">
+    <div class="wrap">
+      <h1>{h1}</h1>
+    </div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="wrap">
+      <article class="prose">
+        {article}
+      </article>
+    </div>
+  </section>
+
+</main>
+""" + footer())
+
+
 def build_dist() -> list:
     """Отдельный корень под каждый домен: у каждого свой CNAME."""
     out = []
@@ -1274,6 +1310,8 @@ def build_dist() -> list:
 
         # GitHub Pages иначе прогонит файлы через Jekyll
         open(os.path.join(root, ".nojekyll"), "w").close()
+        with open(os.path.join(root, "politika.html"), "w", encoding="utf-8") as fh:
+            fh.write(build_policy())
 
         for code in YANDEX_VERIFY.get(key, []):
             with open(os.path.join(root, f"yandex_{code}.html"), "w", encoding="utf-8") as fh:
@@ -1433,6 +1471,10 @@ def main() -> None:
         with open(os.path.join(HERE, pg["slug"]), "w", encoding="utf-8") as fh:
             fh.write(build_page(pg))
         written.append(pg["slug"])
+
+    with open(os.path.join(HERE, "politika.html"), "w", encoding="utf-8") as fh:
+        fh.write(build_policy())
+    written.append("politika.html")
 
     print("собрано (превью):")
     for w in written:
